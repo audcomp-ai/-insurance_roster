@@ -1,0 +1,33 @@
+# Reasoning backend config — the whole roster reads this file.
+# Swapping backends is a one-line change to `active_backend`.
+#
+# residency note:
+#   azure_openai_cae  -> inference in Azure Canada East (see deployment_type below)
+#   claude_useast2    -> inference in US (East US 2). US-RESIDENT. Do not enable for
+#                        Canadian-residency engagements without compliance sign-off
+#                        AND the slide-7 / docs/RESIDENCY.md language revised.
+
+active_backend: azure_openai_cae      # azure_openai_cae | claude_useast2
+residency: canada-east                # canada-east | us-east2
+
+azure_openai_cae:
+  # Canada East is the Canadian region that supports Azure OpenAI + Foundry Agent
+  # Service. Canada Central supports NEITHER. Do not change to canadacentral.
+  region: canadaeast
+  deployment: reasoner-cae
+  endpoint: null                      # filled by infra/01_provision_azure.sh
+  # deployment_type matters for the residency claim:
+  #   Standard (regional)  -> inference stays in Canada East. Preferred.
+  #   GlobalStandard       -> inference MAY be processed outside Canada. Disclose it.
+  # gpt-4o in Canada East is GlobalStandard-only; gpt-4.1-mini supports a regional
+  # (Standard) deployment in Canada East. Pick the model with compliance.
+  model: gpt-4.1-mini
+  deployment_type: Standard           # Standard | GlobalStandard
+  api_version: "2024-10-21"
+
+claude_useast2:
+  region: eastus2
+  deployment: null                    # left unprovisioned; see scripts/deploy_claude_useast2.sh
+  endpoint: null
+  model: claude-opus-4-8              # or claude-sonnet-4-6
+  enabled: false                      # US-resident — compliance gate before flipping

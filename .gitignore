@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+# never commit real secrets or provisioning output dumps
+secrets/
+*.secret
