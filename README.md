@@ -52,7 +52,29 @@ tests/                     QA harnesses (Phase 1+)
 .env.example               names only, no secrets
 ```
 
-## Next (Phase 1, after the gate is green)
-Build **Marcus** (claims triage) + 5 test docs (incl. the failure cases) + the
-fabrication/citation/refusal QA harness. Don't build the other agents first —
-Marcus alone is the demo.
+## Phase 1 — Marcus (claims triage) ✅ scaffolded
+
+Marcus runs offline (deterministic) without Azure. LLM mode needs Phase 0
+provisioning + `AZURE_OPENAI_API_KEY`.
+
+```bash
+# triage one FNOL
+python -m agents.marcus.runner agents/marcus/fixtures/01_clean_auto_fnol.txt --mode deterministic
+
+# QA harness (fabrication ×20, citation ×20, refusal, residency, tenant log)
+python -m tests.marcus.test_marcus
+```
+
+| Path | What |
+|------|------|
+| `agents/_shared/` | output contract, PII mask, agent_runs logger, model client |
+| `agents/marcus/` | schema, deterministic extractor, runner CLI, 5 fixtures |
+| `tests/marcus/test_marcus.py` | fabrication / citation / refusal / residency harness |
+
+**Still do not build the other agents first** — sell Marcus, then Wilfred routing / Iris.
+
+## Next (after Marcus demo is green end-to-end on Azure)
+- Clear Phase 0 gate (`bash infra/03_verify.sh`) if not already
+- Point `FOUNDRY_ENDPOINT` + key and re-run Marcus `--mode llm`
+- Wire a thin dashboard over `agent_runs`
+- Only then: Wilfred routing
